@@ -70,7 +70,6 @@
 
 <section class="screen" id="stage">
   <div class="camwrap"><div class="inner"><video id="cam" autoplay playsinline muted></video><div class="fallback" id="fb">💜</div></div></div>
-  <div class="tag">Love Me Like You Do</div>
   <div id="lyrics"></div>
 </section>
 
@@ -128,13 +127,15 @@ async function loadLyrics(){
   try{const r=await fetch('https://lrclib.net/api/get?artist_name=Ellie%20Goulding&track_name=Love%20Me%20Like%20You%20Do');const d=await r.json();if(d.syncedLyrics)lines=parseLRC(d.syncedLyrics)}catch(e){}
 }
 async function startCam(){
-  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false});$('cam').srcObject=s}
-  catch(e){$('cam').style.display='none';$('fb').style.display='flex'}
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false});$('cam').srcObject=s;return true}
+  catch(e){return false}
 }
 $('go').onclick=async()=>{
+  $('camnote').textContent='waiting for your camera permission…';$('camnote').style.opacity=.8;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!(await startCam())){
+    $('camnote').textContent='I need your front camera to be on for this 💜 please tap Allow (check the camera icon in the address bar) and press the button again';return}
   show('stage');wantPlay=true;
   loadLyrics();
-  startCam();
   if(ytReady)startSong();
   $('pp').style.display='block';
   $('hint').textContent='';
