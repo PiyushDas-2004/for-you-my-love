@@ -140,7 +140,7 @@ async function startCam(){
 let askedOnce=false;
 async function begin(){
   const ok=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&await startCam();
-  if(!ok){if(askedOnce)$('askhelp').style.display='block';askedOnce=true;show('ask');return}
+  if(!ok){if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|; wv\)/i.test(navigator.userAgent)){$('askhelp').innerHTML='This looks like an in-app browser (WhatsApp / Instagram etc). Please tap the ⋮ or share icon and choose <b>Open in Chrome / Safari</b>, then try again 💜';$('askhelp').style.display='block'}else if(askedOnce)$('askhelp').style.display='block';askedOnce=true;show('ask');return}
   show('stage');wantPlay=true;
   loadLyrics();
   if(ytReady)startSong();
