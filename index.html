@@ -68,6 +68,13 @@
   <p class="small" id="camnote" style="opacity:0;transition:opacity 1s">(it'll ask to turn on your front camera, so you can see your smile while it plays — it stays on your phone only)</p>
 </section>
 
+<section class="screen" id="ask">
+  <h1 class="q" style="font-size:clamp(2.2rem,7vw,4.5rem)">Pleaseee turn on your cam 🥺</h1>
+  <p class="apology" style="margin-top:18px;font-size:clamp(1.15rem,3vw,1.7rem)">The surprise only unveils when I can see that pretty smile of yours 💜<br>tap <b>Allow</b> on the camera pop-up, and it begins.</p>
+  <button class="cta" id="retry">Okay, turning it on 💗</button>
+  <p class="small" id="askhelp" style="display:none">Still blocked? Tap the little camera / lock icon next to the web address, set Camera to <b>Allow</b>, then press the button again. (Your camera stays on your phone, nothing is recorded.)</p>
+</section>
+
 <section class="screen" id="stage">
   <div class="camwrap"><div class="inner"><video id="cam" autoplay playsinline muted></video><div class="fallback" id="fb">💜</div></div></div>
   <div id="lyrics"></div>
@@ -130,16 +137,17 @@ async function startCam(){
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false});$('cam').srcObject=s;return true}
   catch(e){return false}
 }
-$('go').onclick=async()=>{
-  $('camnote').textContent='waiting for your camera permission…';$('camnote').style.opacity=.8;
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!(await startCam())){
-    $('camnote').textContent='I need your front camera to be on for this 💜 please tap Allow (check the camera icon in the address bar) and press the button again';return}
+let askedOnce=false;
+async function begin(){
+  const ok=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&await startCam();
+  if(!ok){if(askedOnce)$('askhelp').style.display='block';askedOnce=true;show('ask');return}
   show('stage');wantPlay=true;
   loadLyrics();
   if(ytReady)startSong();
   $('pp').style.display='block';
   $('hint').textContent='';
-};
+}
+$('go').onclick=begin;$('retry').onclick=begin;
 function startSong(){player.seekTo(0,true);player.unMute&&player.unMute();player.setVolume(100);player.playVideo();setTimeout(()=>{if(player.getPlayerState&&player.getPlayerState()!==1&&player.getPlayerState()!==3)$('hint').textContent='tap ▶ to start the song'},2500)}
 $('pp').onclick=()=>{if(!player)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')offset+=.25;if(e.key==='ArrowLeft')offset-=.25}); // fine-tune sync if ever needed
